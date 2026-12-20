@@ -1,0 +1,1994 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Магазин — Главная, Категории, Товар и Корзина</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: #ffffff;
+      color: #1c1c1e;
+      display: flex;
+      justify-content: center;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      background: #ffffff;
+      padding-bottom: 115px;
+      position: relative;
+    }
+
+    .view {
+      display: none;
+    }
+    .view.active {
+      display: block;
+    }
+
+    /* 1. Верхняя шапка под лого */
+    .top-bar {
+      width: 100%;
+      height: 52px;
+      background: #ffffff;
+      border-bottom: 1px solid #f2f2f7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+
+    .logo-slot {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #1c1c1e;
+      text-transform: uppercase;
+    }
+
+    /* Небольшой экран информации о доставке над категориями */
+    .delivery-box {
+      height: 92px;
+      margin: 0 16px 18px;
+      padding: 12px 16px;
+      background: #f8f8fa;
+      border: 1px solid #ececef;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      color: #1c1c1e;
+    }
+
+    .delivery-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1c1c1e;
+      line-height: 1.25;
+    }
+
+    .delivery-text {
+      font-size: 11px;
+      color: #6e6e73;
+      line-height: 1.35;
+    }
+
+    /* 2. Два ряда крупных категорий на главной */
+    .categories {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 26px;
+      background: #ffffff;
+    }
+
+    .row-viewport {
+      overflow: hidden;
+      width: 100%;
+      cursor: grab;
+      user-select: none;
+      touch-action: pan-y pinch-zoom;
+      background: #ffffff;
+    }
+    .row-viewport:active {
+      cursor: grabbing;
+    }
+
+    .row-track {
+      display: flex;
+      gap: 14px;
+      padding: 0 14px;
+      width: max-content;
+      will-change: transform;
+    }
+
+    .square {
+      flex: 0 0 104px;
+      height: 104px;
+      background: #f5f5f7;
+      border: 1px solid #e5e5ea;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #1c1c1e;
+      font-weight: 600;
+      text-align: center;
+      padding: 10px;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+    .square:hover {
+      border-color: #d1d1d6;
+    }
+    .square:active {
+      background: #ebebef;
+      transform: scale(0.98);
+    }
+
+    /* 3. Большой экран рекламы/информации */
+    .hero-box {
+      position: relative;
+      height: 176px;
+      margin: 0 16px 14px;
+      background: #f5f5f7;
+      border: 1px solid #ececef;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .hero-slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      background: #f5f5f7;
+      color: #6e6e73;
+      pointer-events: none;
+    }
+
+    .hero-slide.active {
+      opacity: 1;
+    }
+
+    .hero-slide strong {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1c1c1e;
+    }
+
+    .hero-slide span {
+      font-size: 12px;
+      color: #8e8e93;
+    }
+
+    /* 4. Строка поиска */
+    .search-wrap {
+      margin: 0 16px 22px;
+    }
+
+    .search {
+      width: 100%;
+      height: 38px;
+      border: 1px solid #ececef;
+      border-radius: 999px;
+      background: #f8f8fa;
+      padding: 0 16px;
+      font-size: 13px;
+      color: #1c1c1e;
+      outline: none;
+    }
+
+    .search::placeholder {
+      color: #8e8e93;
+    }
+
+    .catalog-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      margin: 0 12px 10px;
+      scroll-margin-top: 14px;
+    }
+
+    .catalog-section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1c1c1e;
+      letter-spacing: -0.01em;
+    }
+
+    /* 5. Топ товары и товары категории */
+    .top-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 0 8px 36px;
+      align-items: start;
+    }
+
+    .product-slot {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .big-rect {
+      background: #ffffff;
+      border: 1px solid #ececef;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      color: #1c1c1e;
+    }
+
+    .rect-photo {
+      width: 100%;
+      height: 235px;
+      background: #f5f5f7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #8e8e93;
+      cursor: pointer;
+    }
+
+    .rect-info-area {
+      padding: 10px 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .rect-text-trigger {
+      cursor: pointer;
+    }
+
+    .rect-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1c1c1e;
+      line-height: 1.25;
+    }
+
+    .rect-desc {
+      font-size: 11px;
+      color: #6e6e73;
+      line-height: 1.35;
+      margin-top: 3px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .rect-bottom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .rect-price {
+      font-size: 12px;
+      font-weight: 600;
+      color: #1c1c1e;
+      white-space: nowrap;
+    }
+
+    .wb-add-btn {
+      height: 30px;
+      padding: 0 11px;
+      border: none;
+      border-radius: 9px;
+      background: #1c1c1e;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .wb-add-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: #ffffff;
+      stroke-width: 1.9;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .wb-add-btn:active {
+      opacity: 0.8;
+    }
+
+    .wb-qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      background: #1c1c1e;
+      color: #ffffff;
+      border-radius: 9px;
+      height: 30px;
+      padding: 0 3px;
+      flex-shrink: 0;
+    }
+
+    .wb-step-btn {
+      width: 22px;
+      height: 24px;
+      border: none;
+      background: transparent;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wb-step-btn:active {
+      opacity: 0.7;
+    }
+
+    .wb-qty-input {
+      width: 28px;
+      border: none;
+      background: transparent;
+      color: #ffffff;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      outline: none;
+      -moz-appearance: textfield;
+    }
+    .wb-qty-input::-webkit-outer-spin-button,
+    .wb-qty-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    /* ==================== ЭКРАН КАТЕГОРИИ ==================== */
+    .cat-header-bar {
+      width: 100%;
+      height: 52px;
+      background: #ffffff;
+      border-bottom: 1px solid #f2f2f7;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      margin-bottom: 18px;
+    }
+
+    .back-link {
+      background: none;
+      border: none;
+      font-size: 13px;
+      font-weight: 500;
+      color: #48484a;
+      cursor: pointer;
+    }
+
+    .cat-header-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1c1c1e;
+    }
+
+    .cat-header-sub {
+      font-size: 11px;
+      color: #8e8e93;
+      min-width: 54px;
+      text-align: right;
+    }
+
+    .finish-marquee-wrap {
+      margin-bottom: 16px;
+      background: #ffffff;
+    }
+
+    .finish-viewport {
+      overflow: hidden;
+      width: 100%;
+      cursor: grab;
+      user-select: none;
+      touch-action: pan-y pinch-zoom;
+    }
+    .finish-viewport:active {
+      cursor: grabbing;
+    }
+
+    .finish-track {
+      display: flex;
+      gap: 10px;
+      padding: 0 4px;
+      width: max-content;
+      will-change: transform;
+    }
+
+    .finish-card {
+      flex: 0 0 116px;
+      height: 116px;
+      background: #f5f5f7;
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .finish-card.active {
+      border-color: #1c1c1e;
+    }
+
+    .finish-swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+    }
+
+    .finish-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: #1c1c1e;
+      line-height: 1.2;
+    }
+
+    /* Большой экран под вращающееся фото / 3D-макет (только для категории «Зеркала») */
+    .model-3d-box {
+      position: relative;
+      height: 236px;
+      margin: 0 12px 16px;
+      background: #ffffff;
+      border: 1px solid #ececef;
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      perspective: 750px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .model-3d-box.visible {
+      display: flex;
+    }
+    .model-3d-box:active {
+      cursor: grabbing;
+    }
+
+    .model-3d-stage {
+      position: relative;
+      width: 156px;
+      height: 176px;
+      border-radius: 18px;
+      border: 3px solid #8e8e93;
+      background: #f8f8fa;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+      transform-style: preserve-3d;
+      transition: transform 0.08s linear, border-color 0.2s ease;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .model-3d-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+
+    .model-3d-tint {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      mix-blend-mode: multiply;
+      opacity: 0.22;
+      transition: background 0.2s ease;
+    }
+
+    .model-3d-fallback {
+      display: none;
+      width: 100%;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: #48484a;
+      text-align: center;
+      padding: 8px;
+    }
+
+    .model-3d-stage.no-img .model-3d-img,
+    .model-3d-stage.no-img .model-3d-tint {
+      display: none;
+    }
+
+    .model-3d-stage.no-img .model-3d-fallback {
+      display: flex;
+    }
+
+    .model-3d-caption {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #48484a;
+      pointer-events: none;
+    }
+
+    /* ==================== ЭКРАН ТОВАРА ==================== */
+    .pd-photo-box {
+      height: 290px;
+      margin: 0 16px 12px;
+      background: #f5f5f7;
+      border: 1px solid #ececef;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      color: #8e8e93;
+    }
+
+    .pd-photo-caption {
+      margin: 0 16px 16px;
+      padding: 12px 14px;
+      background: #f8f8fa;
+      border: 1px solid #ececef;
+      border-radius: 14px;
+      font-size: 12px;
+      color: #48484a;
+      line-height: 1.45;
+    }
+
+    .pd-info-card {
+      margin: 0 16px 18px;
+      padding: 16px;
+      background: #f8f8fa;
+      border: 1px solid #ececef;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pd-cat-tag {
+      font-size: 11px;
+      color: #8e8e93;
+    }
+
+    .pd-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1c1c1e;
+      line-height: 1.25;
+    }
+
+    .pd-price-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .pd-price {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1c1c1e;
+    }
+
+    .pd-actions-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .pd-main-btn {
+      flex: 1;
+      height: 40px;
+      padding: 0 14px;
+      border: none;
+      border-radius: 11px;
+      background: #1c1c1e;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .pd-main-btn:active {
+      opacity: 0.85;
+    }
+
+    .pd-qty-box {
+      height: 40px;
+      padding: 0 5px;
+      background: #1c1c1e;
+      color: #ffffff;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .pd-step-btn {
+      width: 26px;
+      height: 30px;
+      border: none;
+      background: transparent;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pd-qty-input {
+      width: 34px;
+      border: none;
+      background: transparent;
+      color: #ffffff;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+      -moz-appearance: textfield;
+    }
+    .pd-qty-input::-webkit-outer-spin-button,
+    .pd-qty-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .pd-feed-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1c1c1e;
+      margin: 0 12px 10px;
+    }
+
+    /* ==================== ЭКРАН КОРЗИНЫ ==================== */
+    .cart-header-bar {
+      width: 100%;
+      height: 52px;
+      background: #ffffff;
+      border-bottom: 1px solid #f2f2f7;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      margin-bottom: 22px;
+    }
+
+    .cart-header-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1c1c1e;
+    }
+
+    .cart-header-count {
+      font-size: 12px;
+      color: #8e8e93;
+      min-width: 54px;
+      text-align: right;
+    }
+
+    .cart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding: 0 18px;
+    }
+
+    .empty-cart {
+      text-align: center;
+      padding: 64px 20px;
+      color: #8e8e93;
+      font-size: 14px;
+    }
+
+    .empty-cart button {
+      margin-top: 14px;
+      height: 36px;
+      padding: 0 18px;
+      border: none;
+      border-radius: 12px;
+      background: #f5f5f7;
+      color: #1c1c1e;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .cart-row {
+      display: grid;
+      grid-template-columns: 118px 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .item-photo {
+      height: 154px;
+      background: #f5f5f7;
+      border: 1px solid #ececef;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #8e8e93;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .item-right {
+      position: relative;
+      height: 154px;
+    }
+
+    .item-desc {
+      width: 100%;
+      height: 100%;
+      background: #f8f8fa;
+      border: 1px solid #ececef;
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .item-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: #1c1c1e;
+      padding-right: 96px;
+      line-height: 1.25;
+      cursor: pointer;
+    }
+
+    .item-note {
+      font-size: 12px;
+      color: #6e6e73;
+      margin-top: 4px;
+      padding-right: 96px;
+    }
+
+    .item-bottom {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-top: auto;
+    }
+
+    .item-unit-price {
+      font-size: 12px;
+      color: #8e8e93;
+    }
+
+    .item-total-price {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1c1c1e;
+    }
+
+    .cart-controls-group {
+      position: absolute;
+      top: 0;
+      right: 0;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 5px;
+      padding: 4px;
+      background: #ffffff;
+      border-radius: 13px;
+    }
+
+    .cart-qty-box {
+      height: 28px;
+      padding: 0 3px;
+      background: #8e8e93;
+      color: #ffffff;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1px;
+    }
+
+    .cart-step {
+      width: 18px;
+      height: 22px;
+      border: none;
+      background: transparent;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cart-num-input {
+      width: 30px;
+      border: none;
+      background: transparent;
+      color: #ffffff;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+      -moz-appearance: textfield;
+    }
+    .cart-num-input::-webkit-outer-spin-button,
+    .cart-num-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .cart-item-buy-btn {
+      width: 100%;
+      height: 28px;
+      padding: 0 10px;
+      border: none;
+      border-radius: 9px;
+      background: #1c1c1e;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .cart-item-buy-btn:active {
+      opacity: 0.82;
+    }
+
+    .checkout-panel {
+      margin: 24px 18px 0;
+      padding: 16px;
+      background: #f8f8fa;
+      border: 1px solid #ececef;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .total-info span {
+      display: block;
+      font-size: 11px;
+      color: #8e8e93;
+    }
+
+    .total-info strong {
+      font-size: 17px;
+      font-weight: 600;
+      color: #1c1c1e;
+    }
+
+    .order-btn {
+      height: 42px;
+      padding: 0 22px;
+      border: none;
+      border-radius: 13px;
+      background: #1c1c1e;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* ==================== НИЖНЯЯ ВЫЕЗЖАЮЩАЯ ПАНЕЛЬ ==================== */
+    .bottom-dock {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 430px;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid #ececef;
+      touch-action: none;
+      user-select: none;
+      transform: translateY(62px);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bottom-dock.open {
+      transform: translateY(0);
+    }
+
+    .swipe-hint {
+      height: 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      cursor: pointer;
+      color: #8e8e93;
+      transition: opacity 0.25s ease;
+    }
+
+    .bottom-dock.open .swipe-hint {
+      opacity: 0.45;
+    }
+
+    .swipe-arrow {
+      width: 16px;
+      height: 8px;
+      stroke: #8e8e93;
+      stroke-width: 1.8;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.35s ease;
+    }
+
+    .bottom-dock.open .swipe-arrow {
+      transform: rotate(180deg);
+    }
+
+    .swipe-text {
+      font-size: 10px;
+      letter-spacing: 0.02em;
+      line-height: 1;
+    }
+
+    .nav-items {
+      height: 62px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: center;
+      padding: 0 8px 6px;
+    }
+
+    .nav-btn {
+      position: relative;
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: #8e8e93;
+      font-size: 11px;
+      cursor: pointer;
+      padding: 6px 0;
+    }
+
+    .nav-btn.active {
+      color: #1c1c1e;
+      font-weight: 600;
+    }
+
+    .nav-btn.active .nav-icon {
+      stroke: #1c1c1e;
+    }
+
+    .nav-icon {
+      width: 20px;
+      height: 20px;
+      stroke: #8e8e93;
+      stroke-width: 1.7;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: 2px;
+      right: calc(50% - 18px);
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #1c1c1e;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-badge.show {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <!-- ==================== ГЛАВНЫЙ ЭКРАН ==================== -->
+    <section class="view active" id="homeView">
+      <header class="top-bar" onclick="switchView('home')">
+        <div class="logo-slot">LOGO</div>
+      </header>
+
+      <div class="delivery-box" id="deliveryBox">
+        <div class="delivery-title">Доставка и упаковка</div>
+        <div class="delivery-text">Бережная упаковка хрупких товаров · Отправка по городу и регионам</div>
+      </div>
+
+      <div class="categories">
+        <div class="row-viewport" id="viewLeft">
+          <div class="row-track" id="trackLeft"></div>
+        </div>
+        <div class="row-viewport" id="viewRight">
+          <div class="row-track" id="trackRight"></div>
+        </div>
+      </div>
+
+      <div class="hero-box" id="heroBox"></div>
+
+      <div class="search-wrap">
+        <input type="text" class="search" id="search" placeholder="Поиск">
+      </div>
+
+      <div class="catalog-section-head" id="catalogSectionHead">
+        <h2 class="catalog-section-title">Каталог</h2>
+      </div>
+
+      <div class="top-grid" id="topGrid"></div>
+    </section>
+
+    <!-- ==================== ЭКРАН КАТЕГОРИИ ==================== -->
+    <section class="view" id="categoryView">
+      <header class="cat-header-bar">
+        <button class="back-link" type="button" onclick="switchView('home')">← Главная</button>
+        <span class="cat-header-title" id="catTitle">Зеркала</span>
+        <span class="cat-header-sub" id="catSelectedFinish">Серебро</span>
+      </header>
+
+      <!-- Верхняя часть: медленно движущаяся лента расцветок / вариантов -->
+      <div class="finish-marquee-wrap">
+        <div class="finish-viewport" id="finishViewport">
+          <div class="finish-track" id="finishTrack"></div>
+        </div>
+      </div>
+
+      <!-- Большой экран с вращающимся фото зеркала (только для категории «Зеркала») -->
+      <div class="model-3d-box" id="model3dBox" title="Потяните, чтобы покрутить зеркало">
+        <div class="model-3d-stage" id="model3dStage">
+          <img
+            class="model-3d-img"
+            id="model3dImage"
+            src="Untitled9_20261220193828.png"
+            alt="Зеркало"
+          >
+          <div class="model-3d-tint" id="model3dTint"></div>
+          <div class="model-3d-fallback">
+            Зеркало · <span id="model3dFinishLabel">Серебро</span>
+          </div>
+        </div>
+        <div class="model-3d-caption">
+          <span>Крутите пальцем или мышью</span>
+          <span id="model3dAngle">0°</span>
+        </div>
+      </div>
+
+      <!-- Товары выбранной категории -->
+      <div class="top-grid" id="categoryGrid"></div>
+    </section>
+
+    <!-- ==================== ОТДЕЛЬНОЕ ОКНО ТОВАРА ==================== -->
+    <section class="view" id="productView">
+      <header class="cat-header-bar">
+        <button class="back-link" type="button" id="pdBackBtn">← Назад</button>
+        <span class="cat-header-title" id="pdHeaderTitle">Товар</span>
+        <span class="cat-header-sub" id="pdHeaderCat">Зеркала</span>
+      </header>
+
+      <div class="pd-photo-box" id="pdPhoto">Фото товара</div>
+      <div class="pd-photo-caption" id="pdPhotoDesc">Описание под фото товара появится здесь.</div>
+
+      <div class="pd-info-card">
+        <div class="pd-cat-tag" id="pdCategoryTag">Категория: Зеркала</div>
+        <div class="pd-title" id="pdTitle">Название товара</div>
+        <div class="pd-price-row">
+          <span class="pd-price" id="pdPrice">0 ₸</span>
+        </div>
+        <div class="pd-actions-bar" id="pdActionsBar"></div>
+      </div>
+
+      <h3 class="pd-feed-title">Другие товары</h3>
+      <div class="top-grid" id="productFeedGrid"></div>
+    </section>
+
+    <!-- ==================== ЭКРАН КОРЗИНЫ ==================== -->
+    <section class="view" id="cartView">
+      <header class="cart-header-bar">
+        <button class="back-link" type="button" onclick="switchView('home')">← Витрина</button>
+        <span class="cart-header-title">Корзина</span>
+        <span class="cart-header-count" id="totalPieces">0 шт</span>
+      </header>
+
+      <div class="cart-list" id="cartList"></div>
+
+      <div class="checkout-panel" id="checkoutPanel" style="display: none;">
+        <div class="total-info">
+          <span>Итого</span>
+          <strong id="grandTotal">0 ₸</strong>
+        </div>
+        <button class="order-btn" type="button">Оформить</button>
+      </div>
+    </section>
+
+    <!-- ==================== НИЖНЯЯ ВЫЕЗЖАЮЩАЯ ПАНЕЛЬ ==================== -->
+    <div class="bottom-dock" id="bottomDock">
+      <div class="swipe-hint" id="swipeHint">
+        <svg class="swipe-arrow" viewBox="0 0 16 8">
+          <polyline points="2 6 8 2 14 6"></polyline>
+        </svg>
+        <span class="swipe-text">свайп вверх</span>
+      </div>
+
+      <nav class="nav-items">
+        <button class="nav-btn active" type="button" id="navHome" onclick="switchView('home')">
+          <svg class="nav-icon" viewBox="0 0 24 24">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
+          </svg>
+          <span>Главная</span>
+        </button>
+
+        <button class="nav-btn" type="button" id="navCatalog" onclick="goToCatalogTop()">
+          <svg class="nav-icon" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+          <span>Каталог</span>
+        </button>
+
+        <button class="nav-btn" type="button" id="navCart" onclick="switchView('cart')">
+          <span class="nav-badge" id="navCartBadge">0</span>
+          <svg class="nav-icon" viewBox="0 0 24 24">
+            <path d="M6 7h12l-1 13H7L6 7z"/>
+            <path d="M9 7V5a3 3 0 0 1 6 0v2"/>
+          </svg>
+          <span>Корзина</span>
+        </button>
+
+        <button class="nav-btn" type="button">
+          <svg class="nav-icon" viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 20c1.8-3.6 5-5 8-5s6.2 1.4 8 5"/>
+          </svg>
+          <span>Профиль</span>
+        </button>
+      </nav>
+    </div>
+
+  </div>
+
+  <script>
+    const products = [
+      { id: 1, category: 'Зеркала', name: 'Зеркало настенное 1', desc: 'Классическая форма, ровный край и аккуратная отделка', price: 1200 },
+      { id: 2, category: 'Зеркала', name: 'Зеркало в раме 2', desc: 'Лёгкий профиль и надёжное настенное крепление', price: 850 },
+      { id: 3, category: 'Зеркала', name: 'Зеркало гримёрное 3', desc: 'Увеличенный формат для комнаты или гардеробной', price: 2400 },
+      { id: 4, category: 'Зеркала', name: 'Зеркало компактное 4', desc: 'Аккуратный вариант для прихожей или ванной', price: 650 }
+    ];
+
+    const mirrorFinishes = [
+      { id: 'silver', name: 'Серебро', color: '#e5e7eb', border: '#9ca3af' },
+      { id: 'bronze', name: 'Бронза', color: '#d6b89c', border: '#a17c5b' },
+      { id: 'graphite', name: 'Графит', color: '#9ca3af', border: '#4b5563' },
+      { id: 'gold', name: 'Золото', color: '#e6d39a', border: '#b5994c' },
+      { id: 'black', name: 'Чёрная рама', color: '#4b5563', border: '#1c1c1e' }
+    ];
+
+    const otherCategoryItems = [
+      { id: 'opt-1', name: 'Вариант 1', color: '#e5e7eb', border: '#9ca3af' },
+      { id: 'opt-2', name: 'Вариант 2', color: '#d1d5db', border: '#6b7280' },
+      { id: 'opt-3', name: 'Вариант 3', color: '#e6d39a', border: '#b5994c' },
+      { id: 'opt-4', name: 'Вариант 4', color: '#d6b89c', border: '#a17c5b' },
+      { id: 'opt-5', name: 'Вариант 5', color: '#9ca3af', border: '#4b5563' }
+    ];
+
+    let activeCategory = 'Зеркала';
+    let selectedFinishId = 'silver';
+    let activeProductId = products[0].id;
+    let previousView = 'home';
+    let cart = [];
+
+    function getProductById(id) {
+      return products.find(p => p.id === id) || products[0];
+    }
+
+    function isMirrorsCategory(catName) {
+      return catName === 'Зеркала';
+    }
+
+    function getCategoryMarqueeList(catName) {
+      return isMirrorsCategory(catName) ? mirrorFinishes : otherCategoryItems;
+    }
+
+    function formatMoney(num) {
+      return num.toLocaleString('ru-RU') + ' ₸';
+    }
+
+    function nextStepQty(current, dir) {
+      if (dir > 0) {
+        return current < 10 ? current + 1 : current + 10;
+      } else {
+        if (current <= 1) return 0;
+        return current <= 10 ? current - 1 : current - 10;
+      }
+    }
+
+    function setCartQty(id, newQty) {
+      if (newQty <= 0) {
+        cart = cart.filter(c => c.id !== id);
+      } else {
+        const existing = cart.find(c => c.id === id);
+        if (existing) {
+          existing.qty = newQty;
+        } else {
+          cart.push({ id, qty: newQty });
+        }
+      }
+      updateBadge();
+      drawProducts();
+      drawCategoryProducts();
+      if (document.getElementById('productView').classList.contains('active')) {
+        renderProductDetail();
+      }
+      if (document.getElementById('cartView').classList.contains('active')) {
+        renderCart();
+      }
+    }
+
+    function switchView(name) {
+      document.getElementById('homeView').classList.toggle('active', name === 'home');
+      document.getElementById('categoryView').classList.toggle('active', name === 'category');
+      document.getElementById('productView').classList.toggle('active', name === 'product');
+      document.getElementById('cartView').classList.toggle('active', name === 'cart');
+
+      document.getElementById('navHome').classList.toggle('active', name === 'home');
+      document.getElementById('navCatalog').classList.remove('active');
+      document.getElementById('navCart').classList.toggle('active', name === 'cart');
+
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (name === 'cart') renderCart();
+      if (name === 'category') drawCategoryProducts();
+      if (name === 'product') renderProductDetail();
+    }
+
+    function goToCatalogTop() {
+      document.getElementById('homeView').classList.add('active');
+      document.getElementById('categoryView').classList.remove('active');
+      document.getElementById('productView').classList.remove('active');
+      document.getElementById('cartView').classList.remove('active');
+
+      document.getElementById('navHome').classList.remove('active');
+      document.getElementById('navCatalog').classList.add('active');
+      document.getElementById('navCart').classList.remove('active');
+
+      drawProducts();
+      document.getElementById('catalogSectionHead').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function openCategory(catName) {
+      activeCategory = catName || 'Зеркала';
+      const show3d = isMirrorsCategory(activeCategory);
+      const list = getCategoryMarqueeList(activeCategory);
+      selectedFinishId = list[0].id;
+
+      document.getElementById('catTitle').textContent = activeCategory;
+      document.getElementById('model3dBox').classList.toggle('visible', show3d);
+
+      setupFinishMarquee();
+      drawCategoryProducts();
+      switchView('category');
+    }
+
+    function openProductDetail(prodId, fromView) {
+      const currentActive = ['homeView', 'categoryView', 'productView', 'cartView'].find(id =>
+        document.getElementById(id).classList.contains('active')
+      );
+      if (fromView) {
+        previousView = fromView;
+      } else if (currentActive === 'categoryView') {
+        previousView = 'category';
+      } else if (currentActive === 'cartView') {
+        previousView = 'cart';
+      } else if (currentActive !== 'productView') {
+        previousView = 'home';
+      }
+
+      activeProductId = Number(prodId);
+      renderProductDetail();
+      switchView('product');
+    }
+
+    document.getElementById('pdBackBtn').addEventListener('click', () => {
+      switchView(previousView || 'home');
+    });
+
+    // 1. Плавные крупные категории на главной: переход только по осознанному нажатию без свайпа
+    const catsTop = ['Зеркала', 'Категория 2', 'Категория 3', 'Категория 4', 'Категория 5'];
+    const catsBottom = ['Категория 6', 'Категория 7', 'Категория 8', 'Категория 9', 'Категория 10'];
+
+    function setupSmoothMarquee(viewport, track, list, dir, speedPxPerSec, onItemClick) {
+      const items = [...list, ...list, ...list, ...list];
+      track.innerHTML = items.map(t => `<div class="square" data-cat-name="${t}">${t}</div>`).join('');
+
+      let offset = 0;
+      let paused = false;
+      let dragging = false;
+      let moved = false;
+      let downTarget = null;
+      let startX = 0;
+      let startY = 0;
+      let startOffset = 0;
+      let lastTime = performance.now();
+      let resumeTimer = null;
+
+      const getSingleWidth = () => track.scrollWidth / 4;
+
+      requestAnimationFrame(() => {
+        offset = -getSingleWidth();
+        track.style.transform = `translate3d(${offset}px, 0, 0)`;
+      });
+
+      viewport.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        moved = false;
+        paused = true;
+        downTarget = e.target.closest('[data-cat-name]');
+        clearTimeout(resumeTimer);
+        startX = e.clientX;
+        startY = e.clientY;
+        startOffset = offset;
+      });
+
+      viewport.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
+          moved = true;
+        }
+        if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 4) {
+          offset = startOffset + dx;
+          wrapOffset();
+          track.style.transform = `translate3d(${offset}px, 0, 0)`;
+        }
+      });
+
+      const release = (e) => {
+        if (!dragging) return;
+        dragging = false;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        const isTap = !moved && Math.abs(dx) <= 6 && Math.abs(dy) <= 6;
+        const card = e.target.closest('[data-cat-name]') || downTarget;
+        downTarget = null;
+        if (isTap && card && typeof onItemClick === 'function') {
+          onItemClick(card.dataset.catName);
+        }
+        resumeTimer = setTimeout(() => {
+          paused = false;
+          lastTime = performance.now();
+        }, 900);
+      };
+      viewport.addEventListener('pointerup', release);
+      viewport.addEventListener('pointercancel', () => {
+        dragging = false;
+        moved = true;
+        downTarget = null;
+        resumeTimer = setTimeout(() => {
+          paused = false;
+          lastTime = performance.now();
+        }, 900);
+      });
+
+      function wrapOffset() {
+        const w = getSingleWidth();
+        if (w <= 0) return;
+        while (offset <= -w * 2) offset += w;
+        while (offset >= 0) offset -= w;
+      }
+
+      function frame(now) {
+        const dt = (now - lastTime) / 1000;
+        lastTime = now;
+        if (!paused && !dragging) {
+          offset += dir * speedPxPerSec * dt;
+          wrapOffset();
+          track.style.transform = `translate3d(${offset}px, 0, 0)`;
+        }
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    setupSmoothMarquee(
+      document.getElementById('viewLeft'),
+      document.getElementById('trackLeft'),
+      catsTop,
+      -1,
+      14,
+      (name) => openCategory(name)
+    );
+    setupSmoothMarquee(
+      document.getElementById('viewRight'),
+      document.getElementById('trackRight'),
+      catsBottom,
+      1,
+      14,
+      (name) => openCategory(name)
+    );
+
+    // 2. Большой экран на главной
+    const slides = [
+      { title: 'Экран 1 · Реклама / инфо', note: 'Фото появится позже' },
+      { title: 'Экран 2 · Реклама / инфо', note: 'Фото появится позже' },
+      { title: 'Экран 3 · Реклама / инфо', note: 'Фото появится позже' }
+    ];
+
+    const heroBox = document.getElementById('heroBox');
+    heroBox.innerHTML = slides.map((s, i) => `
+      <div class="hero-slide ${i === 0 ? 'active' : ''}">
+        <strong>${s.title}</strong>
+        <span>${s.note}</span>
+      </div>
+    `).join('');
+
+    const slideEls = heroBox.querySelectorAll('.hero-slide');
+    let currentSlide = 0;
+    setInterval(() => {
+      slideEls[currentSlide].classList.remove('active');
+      currentSlide = (currentSlide + 1) % slideEls.length;
+      slideEls[currentSlide].classList.add('active');
+    }, 3500);
+
+    // 3. Экран категории: верхняя медленная лента + вращающееся фото зеркала (только для «Зеркал»)
+    const finishViewport = document.getElementById('finishViewport');
+    const finishTrack = document.getElementById('finishTrack');
+    const catSelectedFinish = document.getElementById('catSelectedFinish');
+    const model3dFinishLabel = document.getElementById('model3dFinishLabel');
+    const model3dStage = document.getElementById('model3dStage');
+    const model3dImage = document.getElementById('model3dImage');
+    const model3dTint = document.getElementById('model3dTint');
+    const model3dBox = document.getElementById('model3dBox');
+    const model3dAngle = document.getElementById('model3dAngle');
+
+    model3dImage.addEventListener('error', () => {
+      model3dStage.classList.add('no-img');
+    });
+    model3dImage.addEventListener('load', () => {
+      model3dStage.classList.remove('no-img');
+    });
+
+    let finishOffset = 0;
+    let finishPaused = false;
+    let finishDragging = false;
+    let finishMoved = false;
+    let finishDownCard = null;
+    let finishStartX = 0;
+    let finishStartY = 0;
+    let finishStartOffset = 0;
+    let finishLastTime = performance.now();
+    let finishResumeTimer = null;
+
+    function applyFinish(finish) {
+      selectedFinishId = finish.id;
+      catSelectedFinish.textContent = finish.name;
+      model3dFinishLabel.textContent = finish.name;
+      model3dStage.style.borderColor = finish.border;
+      model3dTint.style.background = finish.color;
+
+      finishTrack.querySelectorAll('.finish-card').forEach(el => {
+        el.classList.toggle('active', el.dataset.finishId === finish.id);
+      });
+    }
+
+    function getFinishSingleWidth() {
+      return finishTrack.scrollWidth / 4;
+    }
+
+    function wrapFinishOffset() {
+      const w = getFinishSingleWidth();
+      if (w <= 0) return;
+      while (finishOffset <= -w * 2) finishOffset += w;
+      while (finishOffset >= 0) finishOffset -= w;
+    }
+
+    function setupFinishMarquee() {
+      const list = getCategoryMarqueeList(activeCategory);
+      const repeated = [...list, ...list, ...list, ...list];
+      finishTrack.innerHTML = repeated.map(f => `
+        <div class="finish-card ${f.id === selectedFinishId ? 'active' : ''}" data-finish-id="${f.id}">
+          <div class="finish-swatch" style="background:${f.color}; border-color:${f.border};"></div>
+          <div class="finish-name">${f.name}</div>
+        </div>
+      `).join('');
+
+      requestAnimationFrame(() => {
+        finishOffset = -getFinishSingleWidth();
+        finishTrack.style.transform = `translate3d(${finishOffset}px, 0, 0)`;
+        const initial = list.find(f => f.id === selectedFinishId) || list[0];
+        if (initial) applyFinish(initial);
+      });
+    }
+
+    finishViewport.addEventListener('pointerdown', (e) => {
+      finishDragging = true;
+      finishMoved = false;
+      finishPaused = true;
+      finishDownCard = e.target.closest('[data-finish-id]');
+      clearTimeout(finishResumeTimer);
+      finishStartX = e.clientX;
+      finishStartY = e.clientY;
+      finishStartOffset = finishOffset;
+    });
+
+    finishViewport.addEventListener('pointermove', (e) => {
+      if (!finishDragging) return;
+      const dx = e.clientX - finishStartX;
+      const dy = e.clientY - finishStartY;
+      if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
+        finishMoved = true;
+      }
+      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 4) {
+        finishOffset = finishStartOffset + dx;
+        wrapFinishOffset();
+        finishTrack.style.transform = `translate3d(${finishOffset}px, 0, 0)`;
+      }
+    });
+
+    const releaseFinish = (e) => {
+      if (!finishDragging) return;
+      finishDragging = false;
+      const dx = e.clientX - finishStartX;
+      const dy = e.clientY - finishStartY;
+      const isTap = !finishMoved && Math.abs(dx) <= 6 && Math.abs(dy) <= 6;
+      const card = e.target.closest('[data-finish-id]') || finishDownCard;
+      finishDownCard = null;
+      if (isTap && card) {
+        const f = getCategoryMarqueeList(activeCategory).find(item => item.id === card.dataset.finishId);
+        if (f) applyFinish(f);
+      }
+      finishResumeTimer = setTimeout(() => {
+        finishPaused = false;
+        finishLastTime = performance.now();
+      }, 900);
+    };
+    finishViewport.addEventListener('pointerup', releaseFinish);
+    finishViewport.addEventListener('pointercancel', () => {
+      finishDragging = false;
+      finishMoved = true;
+      finishDownCard = null;
+      finishResumeTimer = setTimeout(() => {
+        finishPaused = false;
+        finishLastTime = performance.now();
+      }, 900);
+    });
+
+    function finishFrame(now) {
+      const dt = (now - finishLastTime) / 1000;
+      finishLastTime = now;
+      if (!finishPaused && !finishDragging) {
+        finishOffset += -1 * 9 * dt;
+        wrapFinishOffset();
+        finishTrack.style.transform = `translate3d(${finishOffset}px, 0, 0)`;
+      }
+      requestAnimationFrame(finishFrame);
+    }
+
+    setupFinishMarquee();
+    requestAnimationFrame(finishFrame);
+
+    // Вращение фото зеркала пальцем/мышью в разные стороны
+    let rotY = 0;
+    let rotX = 0;
+    let dragging3d = false;
+    let last3dX = 0;
+    let last3dY = 0;
+
+    function update3dTransform() {
+      model3dStage.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+      const normAngle = ((Math.round(rotY) % 360) + 360) % 360;
+      model3dAngle.textContent = `${normAngle}°`;
+    }
+
+    model3dBox.addEventListener('pointerdown', (e) => {
+      dragging3d = true;
+      last3dX = e.clientX;
+      last3dY = e.clientY;
+      model3dBox.setPointerCapture(e.pointerId);
+    });
+
+    model3dBox.addEventListener('pointermove', (e) => {
+      if (!dragging3d) return;
+      const dx = e.clientX - last3dX;
+      const dy = e.clientY - last3dY;
+      last3dX = e.clientX;
+      last3dY = e.clientY;
+      rotY += dx * 0.9;
+      rotX = Math.max(-35, Math.min(35, rotX - dy * 0.6));
+      update3dTransform();
+    });
+
+    const stop3dDrag = () => { dragging3d = false; };
+    model3dBox.addEventListener('pointerup', stop3dDrag);
+    model3dBox.addEventListener('pointercancel', stop3dDrag);
+
+    // 4. Отрисовка карточек товаров (на главной, в категории и в ленте под товаром)
+    const topGrid = document.getElementById('topGrid');
+    const categoryGrid = document.getElementById('categoryGrid');
+    const productFeedGrid = document.getElementById('productFeedGrid');
+    const searchInput = document.getElementById('search');
+    const navCartBadge = document.getElementById('navCartBadge');
+
+    function updateBadge() {
+      navCartBadge.textContent = cart.length;
+      navCartBadge.classList.toggle('show', cart.length > 0);
+    }
+
+    function renderProductCardsHtml(list) {
+      return list.map(p => {
+        const inCart = cart.find(c => c.id === p.id);
+        const qty = inCart ? inCart.qty : 0;
+
+        return `
+          <div class="product-slot">
+            <div class="big-rect">
+              <div class="rect-photo" data-open-product="${p.id}">Фото</div>
+              <div class="rect-info-area">
+                <div class="rect-text-trigger" data-open-product="${p.id}">
+                  <div class="rect-title">${p.name}</div>
+                  <div class="rect-desc">${p.desc}</div>
+                </div>
+                <div class="rect-bottom-row">
+                  <span class="rect-price">${formatMoney(p.price)}</span>
+                  ${inCart ? `
+                    <div class="wb-qty-stepper">
+                      <button class="wb-step-btn" type="button" data-wb-step="${p.id}" data-d="-1" aria-label="Уменьшить">−</button>
+                      <input class="wb-qty-input" type="number" min="0" value="${qty}" data-wb-input="${p.id}" aria-label="Количество">
+                      <button class="wb-step-btn" type="button" data-wb-step="${p.id}" data-d="1" aria-label="Увеличить">+</button>
+                    </div>
+                  ` : `
+                    <button class="wb-add-btn" type="button" data-wb-add="${p.id}">
+                      <svg viewBox="0 0 24 24">
+                        <path d="M6 7h12l-1 13H7L6 7z"/>
+                        <path d="M9 7V5a3 3 0 0 1 6 0v2"/>
+                      </svg>
+                      <span>В корзину</span>
+                    </button>
+                  `}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function drawProducts() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = products.filter(p =>
+        p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q)
+      );
+      topGrid.innerHTML = renderProductCardsHtml(filtered);
+    }
+
+    function drawCategoryProducts() {
+      const catItems = products.filter(p => p.category === activeCategory);
+      const listToShow = catItems.length > 0 ? catItems : products.map((p, idx) => ({
+        ...p,
+        name: `${activeCategory} · товар ${idx + 1}`
+      }));
+      categoryGrid.innerHTML = renderProductCardsHtml(listToShow);
+    }
+
+    // 5. Экран товара + лента товаров ниже
+    const pdActionsBar = document.getElementById('pdActionsBar');
+
+    function renderProductDetail() {
+      const prod = getProductById(activeProductId);
+      const inCart = cart.find(c => c.id === prod.id);
+      const qty = inCart ? inCart.qty : 0;
+
+      document.getElementById('pdHeaderTitle').textContent = prod.name;
+      document.getElementById('pdHeaderCat').textContent = prod.category;
+      document.getElementById('pdPhoto').textContent = `Фото · ${prod.name}`;
+      document.getElementById('pdPhotoDesc').textContent = prod.desc;
+      document.getElementById('pdCategoryTag').textContent = `Категория: ${prod.category}`;
+      document.getElementById('pdTitle').textContent = prod.name;
+      document.getElementById('pdPrice').textContent = formatMoney(prod.price);
+
+      if (inCart) {
+        pdActionsBar.innerHTML = `
+          <button class="pd-main-btn" type="button" id="pdGoCartBtn">Перейти в корзину</button>
+          <div class="pd-qty-box">
+            <button class="pd-step-btn" type="button" data-pd-step="-1" aria-label="Уменьшить">−</button>
+            <input class="pd-qty-input" type="number" min="0" value="${qty}" id="pdQtyInput" aria-label="Количество">
+            <button class="pd-step-btn" type="button" data-pd-step="1" aria-label="Увеличить">+</button>
+          </div>
+        `;
+        document.getElementById('pdGoCartBtn').addEventListener('click', () => switchView('cart'));
+      } else {
+        pdActionsBar.innerHTML = `
+          <button class="pd-main-btn" type="button" id="pdAddBtn">Добавить в корзину</button>
+        `;
+        document.getElementById('pdAddBtn').addEventListener('click', () => {
+          setCartQty(prod.id, 1);
+        });
+      }
+
+      const feedList = products.filter(item => item.id !== prod.id);
+      productFeedGrid.innerHTML = renderProductCardsHtml(feedList.length ? feedList : products);
+    }
+
+    pdActionsBar.addEventListener('click', (e) => {
+      const stepBtn = e.target.closest('[data-pd-step]');
+      if (!stepBtn) return;
+      const dir = Number(stepBtn.dataset.pdStep);
+      const current = cart.find(c => c.id === activeProductId)?.qty || 1;
+      setCartQty(activeProductId, nextStepQty(current, dir));
+    });
+
+    pdActionsBar.addEventListener('change', (e) => {
+      const inp = e.target.closest('#pdQtyInput');
+      if (!inp) return;
+      const val = parseInt(inp.value, 10);
+      if (Number.isNaN(val) || val <= 0) {
+        setCartQty(activeProductId, 0);
+      } else {
+        setCartQty(activeProductId, val);
+      }
+    });
+
+    function bindGridEvents(gridEl) {
+      gridEl.addEventListener('click', (e) => {
+        const addBtn = e.target.closest('[data-wb-add]');
+        if (addBtn) {
+          setCartQty(Number(addBtn.dataset.wbAdd), 1);
+          return;
+        }
+
+        const stepBtn = e.target.closest('[data-wb-step]');
+        if (stepBtn) {
+          const id = Number(stepBtn.dataset.wbStep);
+          const dir = Number(stepBtn.dataset.d);
+          const item = cart.find(c => c.id === id);
+          if (!item) return;
+          setCartQty(id, nextStepQty(item.qty, dir));
+          return;
+        }
+
+        const openTrigger = e.target.closest('[data-open-product]');
+        if (openTrigger) {
+          openProductDetail(Number(openTrigger.dataset.openProduct));
+        }
+      });
+
+      gridEl.addEventListener('change', (e) => {
+        const inp = e.target.closest('[data-wb-input]');
+        if (!inp) return;
+        const id = Number(inp.dataset.wbInput);
+        const val = parseInt(inp.value, 10);
+        if (Number.isNaN(val) || val <= 0) {
+          setCartQty(id, 0);
+        } else {
+          setCartQty(id, val);
+        }
+      });
+    }
+
+    bindGridEvents(topGrid);
+    bindGridEvents(categoryGrid);
+    bindGridEvents(productFeedGrid);
+    searchInput.addEventListener('input', drawProducts);
+
+    // 6. Корзина
+    const cartList = document.getElementById('cartList');
+    const checkoutPanel = document.getElementById('checkoutPanel');
+    const totalPieces = document.getElementById('totalPieces');
+    const grandTotal = document.getElementById('grandTotal');
+
+    function renderCart() {
+      updateBadge();
+
+      if (cart.length === 0) {
+        cartList.innerHTML = `
+          <div class="empty-cart">
+            <div>Корзина пуста</div>
+            <button type="button" onclick="switchView('home')">К товарам</button>
+          </div>
+        `;
+        checkoutPanel.style.display = 'none';
+        totalPieces.textContent = '0 шт';
+        return;
+      }
+
+      let sum = 0;
+      let count = 0;
+
+      cartList.innerHTML = cart.map(entry => {
+        const product = products.find(p => p.id === entry.id);
+        if (!product) return '';
+        const lineTotal = product.price * entry.qty;
+        sum += lineTotal;
+        count += entry.qty;
+
+        return `
+          <div class="cart-row">
+            <div class="item-photo" data-open-product="${product.id}">Фото</div>
+            <div class="item-right">
+              <div class="item-desc">
+                <div>
+                  <div class="item-name" data-open-product="${product.id}">${product.name}</div>
+                  <div class="item-note">${product.desc}</div>
+                </div>
+                <div class="item-bottom">
+                  <span class="item-unit-price">${formatMoney(product.price)} / шт</span>
+                  <span class="item-total-price">${formatMoney(lineTotal)}</span>
+                </div>
+              </div>
+              <div class="cart-controls-group">
+                <div class="cart-qty-box">
+                  <button class="cart-step" type="button" data-cart-step="${product.id}" data-d="-1">−</button>
+                  <input
+                    class="cart-num-input"
+                    type="number"
+                    min="0"
+                    value="${entry.qty}"
+                    data-cart-input="${product.id}"
+                  >
+                  <button class="cart-step" type="button" data-cart-step="${product.id}" data-d="1">+</button>
+                </div>
+                <button class="cart-item-buy-btn" type="button" data-buy-item="${product.id}">Купить</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      totalPieces.textContent = `${count.toLocaleString('ru-RU')} шт`;
+      grandTotal.textContent = formatMoney(sum);
+      checkoutPanel.style.display = 'flex';
+    }
+
+    cartList.addEventListener('click', (e) => {
+      const buyBtn = e.target.closest('[data-buy-item]');
+      if (buyBtn) {
+        const id = Number(buyBtn.dataset.buyItem);
+        const item = cart.find(c => c.id === id);
+        const product = products.find(p => p.id === id);
+        if (item && product) {
+          alert(`Оформление: ${product.name}, ${item.qty} шт — ${formatMoney(product.price * item.qty)}`);
+        }
+        return;
+      }
+
+      const btn = e.target.closest('[data-cart-step]');
+      if (!btn) return;
+      const id = Number(btn.dataset.cartStep);
+      const dir = Number(btn.dataset.d);
+      const item = cart.find(c => c.id === id);
+      if (!item) return;
+      setCartQty(id, nextStepQty(item.qty, dir));
+      return;
+    });
+
+    cartList.addEventListener('change', (e) => {
+      const inp = e.target.closest('[data-cart-input]');
+      if (!inp) return;
+      const id = Number(inp.dataset.cartInput);
+      const val = parseInt(inp.value, 10);
+      if (Number.isNaN(val) || val <= 0) {
+        setCartQty(id, 0);
+      } else {
+        setCartQty(id, val);
+      }
+    });
+
+    // 7. Нижняя выезжающая панель
+    const bottomDock = document.getElementById('bottomDock');
+    const swipeHint = document.getElementById('swipeHint');
+    let autoHideTimer = null;
+    let touchStartY = 0;
+
+    function openDock() {
+      bottomDock.classList.add('open');
+      resetAutoHide();
+    }
+
+    function closeDock() {
+      bottomDock.classList.remove('open');
+      clearTimeout(autoHideTimer);
+    }
+
+    function resetAutoHide() {
+      clearTimeout(autoHideTimer);
+      autoHideTimer = setTimeout(closeDock, 4000);
+    }
+
+    bottomDock.addEventListener('pointerdown', (e) => {
+      touchStartY = e.clientY;
+      if (bottomDock.classList.contains('open')) resetAutoHide();
+    });
+
+    bottomDock.addEventListener('pointerup', (e) => {
+      const diffY = touchStartY - e.clientY;
+      if (diffY > 18) openDock();
+      else if (diffY < -18) closeDock();
+    });
+
+    swipeHint.addEventListener('click', () => {
+      bottomDock.classList.contains('open') ? closeDock() : openDock();
+    });
+
+    drawProducts();
+    drawCategoryProducts();
+    renderProductDetail();
+    updateBadge();
+  </script>
+</body>
+</html>
