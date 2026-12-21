@@ -153,7 +153,7 @@
     .square-scrim {
       position: absolute;
       inset: 0;
-      background: rgba(255, 255, 255, 0.52);
+      background: rgba(255, 255, 255, 0.56);
       pointer-events: none;
     }
 
@@ -162,7 +162,7 @@
       z-index: 1;
       padding: 3px 7px;
       border-radius: 8px;
-      background: rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.82);
     }
 
     /* 3. Большой экран рекламы/информации */
@@ -1397,21 +1397,18 @@
       switchView(previousView || 'home');
     });
 
-    // 1. Плавные крупные категории на главной: переход только по осознанному нажатию без свайпа
+    // 1. Плавные крупные категории на главной: картинка в каждой карточке, переход только по тапу без свайпа
     const catsTop = ['Зеркала', 'Категория 2', 'Категория 3', 'Категория 4', 'Категория 5'];
     const catsBottom = ['Категория 6', 'Категория 7', 'Категория 8', 'Категория 9', 'Категория 10'];
 
     function renderCategoryTileHtml(name) {
-      if (name === 'Зеркала') {
-        return `
-          <div class="square" data-cat-name="${name}">
-            <img class="square-bg-img" src="${MIRROR_IMAGE_SRC}" alt="${name}" onerror="this.style.display='none'">
-            <div class="square-scrim"></div>
-            <span class="square-label">${name}</span>
-          </div>
-        `;
-      }
-      return `<div class="square" data-cat-name="${name}"><span class="square-label">${name}</span></div>`;
+      return `
+        <div class="square" data-cat-name="${name}">
+          <img class="square-bg-img" src="${MIRROR_IMAGE_SRC}" alt="${name}" onerror="this.style.display='none'">
+          <div class="square-scrim"></div>
+          <span class="square-label">${name}</span>
+        </div>
+      `;
     }
 
     function setupSmoothMarquee(viewport, track, list, dir, speedPxPerSec, onItemClick) {
